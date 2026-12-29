@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resale Intelligence | Qian Yang</title>
+<meta name="description" content="An independent, AI-assisted luxury resale buying and market research dashboard by Qian Yang.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f1;color:#242821;font:14px/1.65 Arial,sans-serif}
+header,main,footer{max-width:1180px;margin:auto;padding:28px}header{border-bottom:1px solid #dcd5c7}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.16}h1{font-size:clamp(38px,6vw,67px);margin:8px 0}h2{font-size:30px}
+.eyebrow{color:#8e7650;letter-spacing:2.5px;font-size:11px}.muted,small{color:#756f64}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}button,input,select{font:inherit;border:1px solid #cfc8ba;background:#fffefa;color:inherit;border-radius:4px;padding:10px 12px}
+button{cursor:pointer}button.active{background:#28362c;color:white;border-color:#28362c}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b39868}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}.panel{background:#fffefa;border:1px solid #e1dacd;border-radius:6px;padding:22px;margin-bottom:16px}.number{font:34px Georgia,serif;display:block;margin-top:8px}
+.bar{height:11px;background:#a89065;border-radius:2px;margin:7px 0 17px}.pair{display:flex;justify-content:space-between;gap:14px}
+label{display:block}label input:not([type=checkbox]),label select{width:100%;display:block;margin-top:5px}
+.scroll{overflow:auto}table{border-collapse:collapse;min-width:660px;width:100%}td,th{text-align:left;padding:11px 9px;border-bottom:1px solid #e5dfd4}th{font-size:10px;text-transform:uppercase;letter-spacing:1px}
+a{color:#556445}.check{padding:9px 0;border-bottom:1px solid #e3ded2}footer{border-top:1px solid #dad3c6;font-size:12px}
+@media(max-width:600px){header,main,footer{padding:18px}.panel{padding:15px}}
+</style></head>
+<body><header><div class="eyebrow">INDEPENDENT RESEARCH PORTFOLIO · DUBLIN</div><h1>Resale Intelligence</h1><p>Luxury buying &amp; market research <span class="muted"> / Qian Yang</span></p><nav id="nav" aria-label="Dashboard sections"></nav></header>
+<main id="main"></main>
+<footer>Independent, AI-assisted educational portfolio prototype. Not affiliated with Siopaella or any luxury brand. Reference prices are historical catalogue asking-price snapshots and are not independently verified. Not authenticated products or completed transactions.</footer>
+<script>
+const sources=['https://www.siopaella.com/collections/bags','https://www.siopaella.com/collections/handbags','https://www.siopaella.com/collections/all/chanel?page=1','https://www.siopaella.com/collections/bags-1/29-wicklow-street?page=2'];
+const data=[
+['Louis Vuitton','Neverfull tote','Monogram canvas','Very Good',1400,0],
+['Louis Vuitton','1854 Neverfull MM','Fabric','Very Good',1200,0],
+['Louis Vuitton','Dauphine MM','Reverse monogram canvas','Good',995,0],
+['Saint Laurent','Small Kate','Embossed leather','Very Good',795,0],
+['Gucci','Ophidia tote','Monogram canvas','Excellent',1200,0],
+['Louis Vuitton','Murakami Beverly MM','Canvas','Very Good',1100,0],
+['Prada','Brown shoulder tote','Canvas / leather','Very Good',800,0],
+['Gucci','Soho chain shoulder bag','Not specified','Very Good',700,0],
+['Hermès','Victoria tote','Clemence leather','Very Good',2500,0],
+['Celine','Ava Triomphe','Smooth leather','Excellent',1600,0],
+['Louis Vuitton','Speedy 30','Damier Azur canvas','Very Good',995,0],
+['Chanel','Vintage WOC','Caviar leather','Very Good',2500,0],
+['Gucci','Small pink Marmont','Leather','Very Good',995,0],
+['Gucci','Red Soho Disco','Leather','Excellent',700,0],
+['Louis Vuitton','Speedy 25 Bandouliere','Monogram canvas','Very Good',1200,0],
+['Chanel','On The Road tote','Glazed leather','Very Good',1800,0],
+['Louis Vuitton','Jungle Dots Neverfull MM','Canvas','Excellent',1800,0],
+['Saint Laurent','Large Sunset','Leather','Very Good',1500,0],
+['Chanel','Black WOC','Caviar leather','Very Good',2800,0],
+['Louis Vuitton','Muria bucket','Monogram leather','Excellent',2000,0],
+['Chanel','Large Gabrielle','Lambskin','Excellent',3000,1],
+['Dior','Black Saddle','Leather','Excellent',2800,1],
+['Loewe','Green Puzzle','Leather','Excellent',1800,1],
+['Chanel','Medium Double Flap','Caviar leather','Very Good',5500,2],
+['Chanel','Small Double Flap','Lambskin','Excellent',6500,2],
+['Chanel','Jumbo Double Flap','Caviar leather','Very Good',6000,2],
+['Hermès','Kelly 28','Epsom leather','Excellent',22000,3],
+['Hermès','Lindy 34','Togo leather','Very Good',4500,3],
+['Dior','Small Saddle','Leather','Excellent',2000,3],
+['Louis Vuitton','Neverfull MM','Monogram canvas','Excellent',1450,3]];
+const fmt=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+function median(arr){let a=arr.slice().sort((x,y)=>x-y);return (a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2}
+const brands=Array.from(new Set(data.map(d=>d[0]))).sort();
+const tabs=['Market overview','Product database','Valuation tool','Condition assessment','Material library','Methodology'];
+let active=0,search='',brand='All',condition='All',sort='brand';
+const main=document.getElementById('main'),nav=document.getElementById('nav');
+function el(tag,props,text){const e=document.createElement(tag);if(props)Object.keys(props).forEach(k=>e.setAttribute(k,props[k]));if(text!==undefined)e.textContent=text;return e}
+function show(index){active=index;nav.replaceChildren();tabs.forEach((name,i)=>{const b=el('button',{type:'button',class:i===index?'active':''},name);b.onclick=()=>show(i);nav.append(b)});main.replaceChildren();if(index===0)overview();if(index===1)catalogue();if(index===2)valuation();if(index===3)inspection();if(index===4)materials();if(index===5)methodology()}
+function panel(){let d=el('section',{class:'panel'});main.append(d);return d}
+function heading(t){main.append(el('h2',null,t))}
+function overview(){let grid=el('div',{class:'grid'});main.append(grid);[['Reference records',data.length],['Designer brands',brands.length],['Sample median',fmt(median(data.map(d=>d[4])))],['Retailers sampled',1]].forEach(d=>{let p=el('article',{class:'panel'});p.append(el('small',null,d[0]),el('span',{class:'number'},String(d[1])));grid.append(p)});let p=panel();p.append(el('h2',null,'Price landscape'),el('p',{class:'muted'},'Median asking price per brand. Mixed models and conditions; not a like-for-like comparison.'));brands.forEach(b=>{let prices=data.filter(d=>d[0]===b).map(d=>d[4]),m=median(prices);let r=el('div',{class:'pair'});r.append(el('span',null,b+' · n='+prices.length),el('strong',null,fmt(m)));let bar=el('div',{class:'bar'});bar.style.width=Math.max(1,m/22000*100)+'%';p.append(r,bar)});let n=panel();n.append(el('h3',null,'Research note'),el('p',null,'These values describe one convenience sample only. Reliable buying comparisons require matched model, size, material, condition and transaction evidence.'))}
+function field(name,type,options){let l=el('label',null,name),c;if(type==='select'){c=el('select');options.forEach(o=>c.append(el('option',{value:o[0]},o[1])))}else c=el('input',{type:type||'text'});l.append(c);return [l,c]}
+function catalogue(){heading('Product database');let f=el('div',{class:'grid'});main.append(f);let q=field('Search products','text'),b=field('Brand','select',[['All','All'],...brands.map(x=>[x,x])]),c=field('Condition','select',[['All','All'],['Excellent','Excellent'],['Very Good','Very Good'],['Good','Good']]),s=field('Sort','select',[['brand','Brand'],['low','Price: low to high'],['high','Price: high to low']]);[q,b,c,s].forEach(x=>f.append(x[0]));q[1].value=search;b[1].value=brand;c[1].value=condition;s[1].value=sort;let actions=el('p'),exportButton=el('button',{type:'button'},'Export research CSV');exportButton.onclick=download;actions.append(exportButton);main.append(actions);let holder=panel();holder.classList.add('scroll');function rows(){search=q[1].value;brand=b[1].value;condition=c[1].value;sort=s[1].value;let ds=data.filter(d=>(brand==='All'||d[0]===brand)&&(condition==='All'||d[3]===condition)&&(d[0]+' '+d[1]+' '+d[2]).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==='low'?a[4]-b[4]:sort==='high'?b[4]-a[4]:a[0].localeCompare(b[0]));holder.replaceChildren(el('p',null,ds.length+' matching records'));let table=el('table'),thead=el('thead'),tr=el('tr');['Brand','Model','Material','Condition','Asking EUR','Source'].forEach(x=>tr.append(el('th',null,x)));thead.append(tr);table.append(thead);let tbody=el('tbody');ds.forEach(d=>{let r=el('tr');d.slice(0,4).forEach(x=>r.append(el('td',null,x)));r.append(el('td',null,fmt(d[4])));let src=el('td'),link=el('a',{href:sources[d[5]],target:'_blank',rel:'noopener noreferrer'},'Catalogue ↗');src.append(link);r.append(src);tbody.append(r)});table.append(tbody);holder.append(table)}[q,b,c,s].forEach(x=>x[1].addEventListener('input',rows));rows()}
+function valuation(){heading('Purchase valuation');let p=panel();let option=field('Reference listing','select',data.map((d,i)=>[String(i),d[0]+' '+d[1]+' — '+fmt(d[4])]));p.append(option[0],el('p',{class:'muted'},'A reference asking price is not a forecast of the actual resale price. Enter your own assumptions.'));let grid=el('div',{class:'grid'});p.append(grid);let fields=[['Expected resale price (€)',1400],['Target contribution (%)',25],['Refurbishment (€)',50],['Other costs (€)',100]].map(d=>{let f=field(d[0],'number');f[1].value=d[1];f[1].min=0;grid.append(f[0]);return f[1]});fields[1].max=100;let result=panel();result.append(el('small',null,'ILLUSTRATIVE MAXIMUM PURCHASE PRICE'));let value=el('span',{class:'number'}),formula=el('p',{class:'muted'});result.append(value,formula,el('small',null,'Excludes tax and unentered holding or authentication costs. Not a commercial offer.'));function calc(){let nums=fields.map(x=>Math.max(0,Number(x.value)||0)),price=nums[0],pct=Math.min(100,nums[1])/100,repair=nums[2],other=nums[3];value.textContent=fmt(Math.max(0,price*(1-pct)-repair-other));formula.textContent=fmt(price)+' less '+fmt(price*pct)+' target contribution and '+fmt(repair+other)+' costs'}option[1].onchange=()=>{fields[0].value=data[Number(option[1].value)][4];calc()};fields.forEach(x=>x.oninput=calc);calc()}
+function inspection(){heading('Condition assessment');let p=panel(),progress=el('p',null,'0 / 9 areas reviewed');p.append(progress);['Exterior material','Corners and edges','Handles and straps','Stitching and seams','Hardware and closures','Interior lining','Odour and moisture','Accessories and documentation','Professional authentication referral'].forEach(name=>{let l=el('label',{class:'check'}),c=el('input',{type:'checkbox'});l.append(c,document.createTextNode(' '+name));p.append(l);c.onchange=()=>progress.textContent=p.querySelectorAll('input:checked').length+' / 9 areas reviewed'});let note=panel();note.append(el('h3',null,'Proposed grading framework'));[['Excellent','Minimal visible wear'],['Very good','Light visible wear'],['Good','Noticeable wear; functionality needs checking'],['Fair','Significant wear; specialist review recommended']].forEach(d=>note.append(el('p',null,d[0]+' — '+d[1]+'.')));note.append(el('small',null,'Illustrative framework, not retailer policy. Checklist completion cannot authenticate a bag.'))}
+function materials(){heading('Material library');let grid=el('div',{class:'grid'});main.append(grid);[['Aniline','Natural grain, limited protective finish; sensitive to stains.'],['Semi-aniline','Light protective finish retaining natural grain.'],['Pigmented','Pigment-containing coating provides surface protection.'],['Pull-up','Oil or wax treatment can lighten when flexed.'],['Caviar','Grained leather designation associated with Chanel.'],['Togo','Grained calfskin used by Hermès.'],['Coated canvas','Coated textile; inspect cracking and leather trim separately.']].forEach(d=>{let p=el('article',{class:'panel'});p.append(el('h3',null,d[0]),el('p',null,d[1]));grid.append(p)});main.append(el('p',{class:'muted'},'Material descriptions are educational, not authentication guidance.'))}
+function methodology(){heading('Methodology & sources');let p=panel();p.append(el('p',null,'Convenience sample of 30 indicative catalogue records assembled from four public Siopaella collection pages. Names are shortened, prices and conditions are retailer-reported and have not been independently reverified. Links point to collection pages rather than individual listings. Current inventory and unique item identities are not established.'),el('p',null,'All prices are EUR asking prices, not sold prices. No cross-platform comparison or market-wide inference is claimed. The dashboard uses descriptive statistics and a hypothetical purchase-price formula.'));sources.forEach((u,i)=>{let r=el('p'),a=el('a',{href:u,target:'_blank',rel:'noopener noreferrer'},'Source '+(i+1)+' · Siopaella catalogue ↗');r.append(a);p.append(r)});p.append(el('p',null,'Next research steps: verify individual listings and timestamps, collect comparable sold prices, assess model and condition differences, and document platform fees.'))}
+function download(){let arr=[['Brand','Model','Material','Condition','Asking price EUR','Catalogue URL'],...data.map(d=>[...d.slice(0,5),sources[d[5]]])];let csv=arr.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=el('a',{href:url,download:'resale-research.csv'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+show(0);
+</script></body></html>
